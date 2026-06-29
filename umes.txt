@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Solar Planet — Quotation & Invoice Maker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+  :root{
+    --ink:#14213D;
+    --ink-soft:#3B4566;
+    --shell:#0F1626;
+    --shell-soft:#1A2238;
+    --paper:#FFFDF9;
+    --amber:#F5A623;
+    --amber-deep:#D6840F;
+    --coral:#FF6B4A;
+    --line:#E3DFD4;
+    --muted:#8A93AE;
+    --field-bg:#212B45;
+    --field-line:#34406A;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Inter',sans-serif;
+    background:var(--shell);
+    color:#fff;
+    min-height:100vh;
+  }
+  .app{
+    display:flex;
+    min-height:100vh;
+  }
+  /* ---------- CONTROL PANEL ---------- */
+  .panel{
+    width:400px;
+    flex-shrink:0;
+    background:var(--shell);
+    padding:28px 24px 60px;
+    border-right:1px solid #1F2A45;
+    overflow-y:auto;
+    max-height:100vh;
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:22px;
+  }
+  .brand-mark{
+    width:34px;height:34px;flex-shrink:0;
+  }
+  .brand-text{
+    font-family:'Sora',sans-serif;
+    font-weight:700;
+    font-size:16px;
+    letter-spacing:0.2px;
+  }
+  .brand-text span{color:var(--amber);}
+  .type-toggle{
+    display:flex;
+    background:var(--field-bg);
+    border:1px solid var(--field-line);
+    border-radius:10px;
+    padding:4px;
+    margin-bottom:24px;
+  }
+  .type-toggle button{
+    flex:1;
+    padding:10px 0;
+    border:none;
+    background:transparent;
+    color:var(--muted);
+    font-family:'Sora',sans-serif;
+    font-weight:600;
+    font-size:13px;
+    border-radius:7px;
+    cursor:pointer;
+    transition:.15s;
+  }
+  .type-toggle button.active{
+    background:linear-gradient(135deg,var(--amber),var(--coral));
+    color:#1A1206;
+  }
+  .section{
+    margin-bottom:26px;
+  }
+  .section-title{
+    font-family:'Sora',sans-serif;
+    font-size:11px;
+    font-weight:700;
+    letter-spacing:1.4px;
+    text-transform:uppercase;
+    color:var(--amber);
+    margin-bottom:12px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .section-title::after{
+    content:'';
+    flex:1;
+    height:1px;
+    background:#222D4A;
+  }
+  label{
+    font-size:11.5px;
+    color:var(--muted);
+    display:block;
+    margin-bottom:5px;
+    margin-top:10px;
+  }
+  label:first-child{margin-top:0;}
+  input[type=text],input[type=number],input[type=date],textarea,select{
+    width:100%;
+    background:var(--field-bg);
+    border:1px solid var(--field-line);
+    color:#fff;
+    border-radius:7px;
+    padding:9px 10px;
+    font-family:'Inter',sans-serif;
+    font-size:13.5px;
+    outline:none;
+  }
+  input:focus,textarea:focus,select:focus{
+    border-color:var(--amber);
+  }
+  textarea{resize:vertical;min-height:54px;font-family:'Inter',sans-serif;}
+  .row2{display:flex;gap:10px;}
+  .row2>div{flex:1;}
+  .logo-upload{
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .logo-upload input[type=file]{
+    font-size:11px;
+    color:var(--muted);
+  }
+  .small-link{
+    font-size:11.5px;
+    color:var(--coral);
+    cursor:pointer;
+    background:none;
+    border:none;
+    padding:0;
+    text-decoration:underline;
+  }
+  /* items */
+  .item-card{
+    background:var(--field-bg);
+    border:1px solid var(--field-line);
+    border-radius:9px;
+    padding:12px;
+    margin-bottom:10px;
+    position:relative;
+  }
+  .item-card .remove{
+    position:absolute;
+    top:8px;right:8px;
+    background:none;border:none;
+    color:var(--muted);
+    cursor:pointer;
+    font-size:15px;
+    line-height:1;
+  }
+  .item-card .remove:hover{color:var(--coral);}
+  .add-item-btn{
+    width:100%;
+    padding:10px;
+    border-radius:8px;
+    border:1px dashed var(--field-line);
+    background:transparent;
+    color:var(--amber);
+    font-family:'Sora',sans-serif;
+    font-weight:600;
+    font-size:13px;
+    cursor:pointer;
+  }
+  .add-item-btn:hover{border-color:var(--amber);}
+  .tax-mode{
+    display:flex;
+    gap:8px;
+    margin-top:10px;
+  }
+  .tax-mode label.opt{
+    flex:1;
+    display:flex;
+    align-items:center;
+    gap:6px;
+    background:var(--field-bg);
+    border:1px solid var(--field-line);
+    border-radius:7px;
+    padding:8px 10px;
+    margin:0;
+    cursor:pointer;
+    font-size:12.5px;
+    color:#fff;
+  }
+  .tax-mode input{width:auto;margin:0;}
+  .actions{
+    margin-top:30px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .btn{
+    border:none;
+    border-radius:9px;
+    padding:13px;
+    font-family:'Sora',sans-serif;
+    font-weight:700;
+    font-size:14px;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+  }
+  .btn-primary{
+    background:linear-gradient(135deg,var(--amber),var(--coral));
+    color:#1A1206;
+  }
+  .btn-secondary{
+    background:transparent;
+    border:1px solid var(--field-line);
+    color:#fff;
+  }
+  .btn:hover{filter:brightness(1.07);}
+  /* ---------- PREVIEW ---------- */
+  .preview-wrap{
+    flex:1;
+    padding:42px;
+    display:flex;
+    justify-content:center;
+    align-items:flex-start;
+    background:
+      radial-gradient(circle at 18% 12%, rgba(245,166,35,0.08), transparent 40%),
+      repeating-linear-gradient(135deg, rgba(255,255,255,0.025) 0 2px, transparent 2px 26px),
+      var(--shell-soft);
+    min-height:100vh;
+    overflow-y:auto;
+  }
+  #paper{
+    width:780px;
+    max-width:100%;
+    background:var(--paper);
+    color:var(--ink);
+    border-radius:4px;
+    box-shadow:0 30px 60px -20px rgba(0,0,0,0.5);
+    padding:46px 50px;
+    position:relative;
+  }
+  .letterhead{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    border-bottom:3px solid var(--ink);
+    padding-bottom:18px;
+    margin-bottom:24px;
+  }
+  .lh-left{display:flex;gap:14px;align-items:center;}
+  .lh-logo{width:56px;height:56px;flex-shrink:0;}
+  .lh-logo img{width:100%;height:100%;object-fit:contain;}
+  .lh-company-name{
+    font-family:'Sora',sans-serif;
+    font-weight:800;
+    font-size:24px;
+    letter-spacing:0.2px;
+    color:var(--ink);
+  }
+  .lh-company-name span{color:var(--amber-deep);}
+  .lh-tagline{font-size:12px;color:var(--ink-soft);margin-top:2px;}
+  .lh-meta{font-size:11.5px;color:var(--ink-soft);margin-top:6px;line-height:1.5;text-align:right;}
+  .doc-title-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    margin-bottom:22px;
+  }
+  .doc-title{
+    font-family:'Sora',sans-serif;
+    font-weight:700;
+    font-size:20px;
+    text-transform:uppercase;
+    letter-spacing:1px;
+    color:var(--ink);
+  }
+  .doc-meta-table{font-family:'JetBrains Mono',monospace;font-size:12px;text-align:right;color:var(--ink-soft);line-height:1.7;}
+  .doc-meta-table b{color:var(--ink);}
+  .bill-to{
+    display:flex;
+    gap:40px;
+    margin-bottom:26px;
+  }
+  .bill-to .block{flex:1;}
+  .bill-to .label{
+    font-size:10.5px;
+    font-weight:700;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    color:var(--amber-deep);
+    margin-bottom:6px;
+  }
+  .bill-to .name{font-weight:600;font-size:14.5px;margin-bottom:2px;}
+  .bill-to .lines{font-size:12.5px;color:var(--ink-soft);line-height:1.6;white-space:pre-line;}
+  table.items{
+    width:100%;
+    border-collapse:collapse;
+    margin-bottom:6px;
+  }
+  table.items thead th{
+    background:var(--ink);
+    color:#fff;
+    font-family:'Sora',sans-serif;
+    font-size:10.5px;
+    text-transform:uppercase;
+    letter-spacing:0.6px;
+    padding:9px 10px;
+    text-align:left;
+  }
+  table.items thead th.num{text-align:right;}
+  table.items tbody td{
+    padding:9px 10px;
+    font-size:12.5px;
+    border-bottom:1px solid var(--line);
+    vertical-align:top;
+  }
+  table.items tbody td.num{text-align:right;font-family:'JetBrains Mono',monospace;}
+  table.items tbody tr:nth-child(even){background:#FBF7EE;}
+  .totals-wrap{display:flex;justify-content:flex-end;margin-top:10px;}
+  .totals{width:280px;font-size:13px;}
+  .totals .line{display:flex;justify-content:space-between;padding:6px 0;color:var(--ink-soft);}
+  .totals .line b{color:var(--ink);font-family:'JetBrains Mono',monospace;}
+  .totals .grand{
+    display:flex;justify-content:space-between;
+    border-top:2px solid var(--ink);
+    margin-top:6px;padding-top:10px;
+    font-family:'Sora',sans-serif;font-weight:800;font-size:16px;color:var(--ink);
+  }
+  .grand .amt{font-family:'JetBrains Mono',monospace;color:var(--amber-deep);}
+  .in-words{
+    font-size:11.5px;
+    color:var(--ink-soft);
+    margin-top:12px;
+    font-style:italic;
+  }
+  .notes-block{
+    margin-top:28px;
+    padding-top:16px;
+    border-top:1px dashed var(--line);
+    display:flex;
+    justify-content:space-between;
+    gap:30px;
+  }
+  .notes-block .terms{flex:1;font-size:11.5px;color:var(--ink-soft);white-space:pre-line;line-height:1.6;}
+  .notes-block .terms .label{font-weight:700;color:var(--ink);font-size:10.5px;letter-spacing:0.8px;text-transform:uppercase;margin-bottom:6px;}
+  .signature{
+    text-align:right;
+    font-size:12px;
+    color:var(--ink-soft);
+    min-width:160px;
+  }
+  .signature .sig-line{
+    margin-top:46px;
+    border-top:1px solid var(--ink-soft);
+    padding-top:6px;
+  }
+  .sun-rays{
+    position:absolute;
+    bottom:24px;right:50px;
+    opacity:0.06;
+    width:130px;height:130px;
+    pointer-events:none;
+  }
+  /* ---------- RESPONSIVE ---------- */
+  @media (max-width:860px){
+    .app{flex-direction:column;}
+    .panel{width:100%;max-height:none;border-right:none;border-bottom:1px solid #1F2A45;}
+    .preview-wrap{padding:20px;}
+    #paper{padding:28px 22px;}
+    .letterhead,.bill-to,.notes-block{flex-direction:column;gap:14px;}
+    .lh-meta{text-align:left;}
+    .doc-meta-table{text-align:left;}
+  }
+  @media print{
+    .panel{display:none;}
+    .preview-wrap{background:#fff;padding:0;}
+    #paper{box-shadow:none;width:100%;}
+    body{background:#fff;}
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ============ CONTROL PANEL ============ -->
+  <div class="panel">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 40 40">
+        <circle cx="20" cy="20" r="9" fill="#F5A623"/>
+        <g stroke="#F5A623" stroke-width="2.4" stroke-linecap="round">
+          <line x1="20" y1="2" x2="20" y2="8"/>
+          <line x1="20" y1="32" x2="20" y2="38"/>
+          <line x1="2" y1="20" x2="8" y2="20"/>
+          <line x1="32" y1="20" x2="38" y2="20"/>
+          <line x1="7" y1="7" x2="11.5" y2="11.5"/>
+          <line x1="28.5" y1="28.5" x2="33" y2="33"/>
+          <line x1="33" y1="7" x2="28.5" y2="11.5"/>
+          <line x1="11.5" y1="28.5" x2="7" y2="33"/>
+        </g>
+      </svg>
+      <div class="brand-text">Solar<span>Planet</span> · Billing</div>
+    </div>
+
+    <div class="type-toggle">
+      <button id="btnQuote" class="active" onclick="setDocType('Quotation')">Quotation</button>
+      <button id="btnInvoice" onclick="setDocType('Tax Invoice')">Invoice</button>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Your company</div>
+      <label>Company name</label>
+      <input type="text" id="companyName" value="Solar Planet" oninput="render()">
+      <label>Tagline (optional)</label>
+      <input type="text" id="companyTagline" value="Solar Energy Solutions" oninput="render()">
+      <label>Address</label>
+      <textarea id="companyAddress" oninput="render()">Lucknow, Uttar Pradesh, India</textarea>
+      <div class="row2">
+        <div><label>Phone</label><input type="text" id="companyPhone" value="7678827882" oninput="render()" placeholder="+91 90000 00000"></div>
+        <div><label>Email</label><input type="text" id="companyEmail" value="solarplanetoffical@gmail.com" oninput="render()" placeholder="hello@solarplanet.in"></div>
+      </div>
+      <label>GSTIN (optional)</label>
+      <input type="text" id="companyGSTIN" value="09AFYFS2192A1ZL" oninput="render()" placeholder="09XXXXX0000X1ZX">
+      <label>Logo</label>
+      <div class="logo-upload">
+        <input type="file" accept="image/*" id="logoInput" onchange="handleLogo(event)">
+        <button class="small-link" onclick="clearLogo()">remove</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Document</div>
+      <div class="row2">
+        <div><label>Number</label><input type="text" id="docNumber" oninput="render()"></div>
+        <div><label>Date</label><input type="date" id="docDate" oninput="render()"></div>
+      </div>
+      <div class="row2">
+        <div><label id="dueLabel">Valid until</label><input type="date" id="dueDate" oninput="render()"></div>
+        <div><label>Place of supply</label><input type="text" id="placeOfSupply" oninput="render()" placeholder="Uttar Pradesh"></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Bill to</div>
+      <label>Client name</label>
+      <input type="text" id="clientName" oninput="render()" placeholder="Client / company name">
+      <label>Client address</label>
+      <textarea id="clientAddress" oninput="render()" placeholder="Address, city, state"></textarea>
+      <div class="row2">
+        <div><label>Phone</label><input type="text" id="clientPhone" oninput="render()"></div>
+        <div><label>GSTIN (optional)</label><input type="text" id="clientGSTIN" oninput="render()"></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Line items</div>
+      <div id="itemsList"></div>
+      <button class="add-item-btn" onclick="addItem()">+ Add item</button>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Tax & discount</div>
+      <div class="tax-mode">
+        <label class="opt"><input type="radio" name="taxmode" value="split" checked onchange="render()"> CGST + SGST</label>
+        <label class="opt"><input type="radio" name="taxmode" value="igst" onchange="render()"> IGST</label>
+        <label class="opt"><input type="radio" name="taxmode" value="none" onchange="render()"> No tax</label>
+      </div>
+      <div class="row2">
+        <div><label>Tax rate (%)</label><input type="number" id="taxRate" value="18" oninput="render()" min="0" step="0.5"></div>
+        <div><label>Discount (₹, optional)</label><input type="number" id="discount" value="0" oninput="render()" min="0"></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Notes & terms</div>
+      <textarea id="termsText" oninput="render()" rows="14">Company's Bank Details
+A/c Holder's Name : SOLAR PLANET
+Bank Name : Punjab National Bank
+A/c No. : 1271 1021 0000 1440
+Branch & IFS Code : Munshi Pulia & PUNB0127110
+
+Terms & Conditions
+1. We are not responsible for any damage or delay in receiving the material during transportation. Also, at the time of receiving the material, check the box as per the receipt and take the materials.
+2. Transit insurance and freight charges are in customer's scope.
+3. In all switch gears, no burning condition will be counted in warranty period.
+4. All switch gears (L&T, Schneider, C&S, ABB, etc.) are covered for 12 months manufacturing defect warranty from the date of invoice by the switch gear company.
+5. In SPP, no burning coverage will be counted, and SPD cartage burning or failure will not be counted in warranty from the date of invoice.</textarea>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-primary" onclick="downloadPDF()">⬇ Download PDF</button>
+      <button class="btn btn-secondary" onclick="window.print()">🖨 Print</button>
+    </div>
+  </div>
+
+  <!-- ============ PREVIEW / PAPER ============ -->
+  <div class="preview-wrap">
+    <div id="paper">
+      <div class="letterhead">
+        <div class="lh-left">
+          <div class="lh-logo" id="lhLogo">
+            <svg viewBox="0 0 40 40" width="56" height="56">
+              <circle cx="20" cy="20" r="9" fill="#F5A623"/>
+              <g stroke="#D6840F" stroke-width="2.4" stroke-linecap="round">
+                <line x1="20" y1="2" x2="20" y2="8"/>
+                <line x1="20" y1="32" x2="20" y2="38"/>
+                <line x1="2" y1="20" x2="8" y2="20"/>
+                <line x1="32" y1="20" x2="38" y2="20"/>
+                <line x1="7" y1="7" x2="11.5" y2="11.5"/>
+                <line x1="28.5" y1="28.5" x2="33" y2="33"/>
+                <line x1="33" y1="7" x2="28.5" y2="11.5"/>
+                <line x1="11.5" y1="28.5" x2="7" y2="33"/>
+              </g>
+            </svg>
+          </div>
+          <div>
+            <div class="lh-company-name" id="pCompanyName">Solar<span>Planet</span></div>
+            <div class="lh-tagline" id="pTagline">Solar Energy Solutions</div>
+          </div>
+        </div>
+        <div class="lh-meta" id="pCompanyMeta"></div>
+      </div>
+
+      <div class="doc-title-row">
+        <div class="doc-title" id="pDocTitle">Quotation</div>
+        <div class="doc-meta-table" id="pDocMeta"></div>
+      </div>
+
+      <div class="bill-to">
+        <div class="block">
+          <div class="label">Bill to</div>
+          <div class="name" id="pClientName">Client name</div>
+          <div class="lines" id="pClientLines"></div>
+        </div>
+        <div class="block">
+          <div class="label">Place of supply</div>
+          <div class="lines" id="pPlaceOfSupply"></div>
+        </div>
+      </div>
+
+      <table class="items">
+        <thead>
+          <tr>
+            <th style="width:28px;">#</th>
+            <th>Description</th>
+            <th style="width:80px;">HSN/SAC</th>
+            <th class="num" style="width:44px;">Qty</th>
+            <th class="num" style="width:80px;">Rate (₹)</th>
+            <th class="num" style="width:90px;">Amount (₹)</th>
+          </tr>
+        </thead>
+        <tbody id="pItemsBody"></tbody>
+      </table>
+
+      <div class="totals-wrap">
+        <div class="totals" id="pTotals"></div>
+      </div>
+      <div class="in-words" id="pInWords"></div>
+
+      <div class="notes-block">
+        <div class="terms">
+          <div class="label">Notes</div>
+          <div id="pTerms"></div>
+        </div>
+        <div class="signature">
+          For <span id="pSigCompany">Solar Planet</span>
+          <div class="sig-line">Authorised Signatory</div>
+        </div>
+      </div>
+
+      <svg class="sun-rays" viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="14" fill="#F5A623"/>
+        <g stroke="#F5A623" stroke-width="3" stroke-linecap="round">
+          <line x1="50" y1="5" x2="50" y2="20"/>
+          <line x1="50" y1="80" x2="50" y2="95"/>
+          <line x1="5" y1="50" x2="20" y2="50"/>
+          <line x1="80" y1="50" x2="95" y2="50"/>
+          <line x1="18" y1="18" x2="29" y2="29"/>
+          <line x1="71" y1="71" x2="82" y2="82"/>
+          <line x1="82" y1="18" x2="71" y2="29"/>
+          <line x1="29" y1="71" x2="18" y2="82"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<script>
+let docType = 'Quotation';
+let items = [];
+let itemSeq = 0;
+let logoDataUrl = null;
+
+const PRODUCTS = [
+  '1-3.5 Kw 1-P Combo (Blitz, DC-IndoPower(Fuse), AC Havells, AC-32A, DC-25A) — Supports 1 to 6kW',
+  '1-3.5 Kw 1-P Combo (Blitz, DC-Schutz(Fuse), AC Havells, AC-32A, DC-25A) — Supports 1 to 6kW'
+];
+
+function selectProduct(id, value){
+  if(!value) return;
+  updateItem(id, 'desc', value);
+  renderItemForms();
+}
+
+function uid(){ return 'it' + (itemSeq++); }
+
+function addItem(prefill){
+  const it = Object.assign({ id: uid(), desc:'', qty:1, rate:0 }, prefill||{});
+  items.push(it);
+  renderItemForms();
+  render();
+}
+function removeItem(id){
+  items = items.filter(i=>i.id!==id);
+  renderItemForms();
+  render();
+}
+function renderItemForms(){
+  const wrap = document.getElementById('itemsList');
+  wrap.innerHTML = items.map(it=>`
+    <div class="item-card">
+      <button class="remove" onclick="removeItem('${it.id}')">✕</button>
+      <label>Quick select product</label>
+      <select onchange="selectProduct('${it.id}', this.value)">
+        <option value="">— Custom / type below —</option>
+        ${PRODUCTS.map(p=>`<option value="${escapeAttr(p)}" ${it.desc===p?'selected':''}>${escapeHtml(p)}</option>`).join('')}
+      </select>
+      <label>Description</label>
+      <input type="text" value="${escapeAttr(it.desc)}" oninput="updateItem('${it.id}','desc',this.value)" placeholder="e.g. 3kW On-grid Solar System">
+      <label>HSN/SAC no.</label>
+      <input type="text" value="${escapeAttr(it.hsn)}" oninput="updateItem('${it.id}','hsn',this.value)" placeholder="e.g. 8541">
+      <div class="row2">
+        <div><label>Qty</label><input type="number" min="0" value="${it.qty}" oninput="updateItem('${it.id}','qty',this.value)"></div>
+        <div><label>Rate (₹)</label><input type="number" min="0" value="${it.rate}" oninput="updateItem('${it.id}','rate',this.value)"></div>
+      </div>
+    </div>
+  `).join('');
+}
+function updateItem(id, field, value){
+  const it = items.find(i=>i.id===id);
+  if(!it) return;
+  it[field] = (field==='desc' || field==='color' || field==='hsn') ? value : parseFloat(value)||0;
+  render();
+}
+function escapeAttr(s){ return (s||'').replace(/"/g,'&quot;'); }
+function escapeHtml(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function setDocType(type){
+  docType = type;
+  document.getElementById('btnQuote').classList.toggle('active', type==='Quotation');
+  document.getElementById('btnInvoice').classList.toggle('active', type==='Tax Invoice');
+  document.getElementById('dueLabel').textContent = type==='Quotation' ? 'Valid until' : 'Due date';
+  if(!document.getElementById('docNumber').value || document.getElementById('docNumber').dataset.auto==='1'){
+    document.getElementById('docNumber').value = autoDocNumber(type);
+    document.getElementById('docNumber').dataset.auto = '1';
+  }
+  render();
+}
+function autoDocNumber(type){
+  const d = new Date();
+  const yr = d.getFullYear();
+  const prefix = type==='Quotation' ? 'SP-QTN' : 'SP-INV';
+  return `${prefix}-${yr}-001`;
+}
+function handleLogo(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev){
+    logoDataUrl = ev.target.result;
+    render();
+  };
+  reader.readAsDataURL(file);
+}
+function clearLogo(){
+  logoDataUrl = null;
+  document.getElementById('logoInput').value = '';
+  render();
+}
+
+function fmt(n){
+  return Number(n||0).toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2});
+}
+
+// Indian numbering system, number to words
+function numToWords(num){
+  num = Math.round(num);
+  if(num===0) return 'Zero';
+  const ones=['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'];
+  const tens=['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
+  function twoDigit(n){
+    if(n<20) return ones[n];
+    return tens[Math.floor(n/10)] + (n%10? ' '+ones[n%10] : '');
+  }
+  function threeDigit(n){
+    if(n<100) return twoDigit(n);
+    return ones[Math.floor(n/100)] + ' Hundred' + (n%100? ' '+twoDigit(n%100) : '');
+  }
+  let crore = Math.floor(num/10000000); num%=10000000;
+  let lakh = Math.floor(num/100000); num%=100000;
+  let thousand = Math.floor(num/1000); num%=1000;
+  let rest = num;
+  let parts=[];
+  if(crore) parts.push(threeDigit(crore)+' Crore');
+  if(lakh) parts.push(threeDigit(lakh)+' Lakh');
+  if(thousand) parts.push(threeDigit(thousand)+' Thousand');
+  if(rest) parts.push(threeDigit(rest));
+  return parts.join(' ');
+}
+
+function render(){
+  // header
+  const cname = document.getElementById('companyName').value || 'Solar Planet';
+  const idx = cname.toLowerCase().indexOf('planet');
+  let nameHtml = escapeHtml(cname);
+  if(idx>=0){
+    nameHtml = escapeHtml(cname.slice(0,idx)) + '<span>' + escapeHtml(cname.slice(idx)) + '</span>';
+  }
+  document.getElementById('pCompanyName').innerHTML = nameHtml;
+  document.getElementById('pSigCompany').textContent = cname;
+  document.getElementById('pTagline').textContent = document.getElementById('companyTagline').value;
+  document.getElementById('pTagline').style.display = document.getElementById('companyTagline').value ? 'block':'none';
+
+  const metaLines = [];
+  if(document.getElementById('companyAddress').value) metaLines.push(escapeHtml(document.getElementById('companyAddress').value).replace(/\n/g,'<br>'));
+  const phone = document.getElementById('companyPhone').value;
+  const email = document.getElementById('companyEmail').value;
+  if(phone||email) metaLines.push([phone,email].filter(Boolean).join(' · '));
+  const gstin = document.getElementById('companyGSTIN').value;
+  if(gstin) metaLines.push('GSTIN: '+escapeHtml(gstin));
+  document.getElementById('pCompanyMeta').innerHTML = metaLines.join('<br>');
+
+  if(logoDataUrl){
+    document.getElementById('lhLogo').innerHTML = `<img src="${logoDataUrl}">`;
+  }
+
+  // doc title + meta
+  document.getElementById('pDocTitle').textContent = docType;
+  const num = document.getElementById('docNumber').value || autoDocNumber(docType);
+  const date = document.getElementById('docDate').value;
+  const due = document.getElementById('dueDate').value;
+  const dueLabel = docType==='Quotation' ? 'Valid until' : 'Due date';
+  let metaHtml = `No: <b>${escapeHtml(num)}</b><br>Date: <b>${date? formatDate(date): '—'}</b>`;
+  if(due) metaHtml += `<br>${dueLabel}: <b>${formatDate(due)}</b>`;
+  document.getElementById('pDocMeta').innerHTML = metaHtml;
+
+  // client
+  document.getElementById('pClientName').textContent = document.getElementById('clientName').value || 'Client name';
+  const clientLines = [];
+  if(document.getElementById('clientAddress').value) clientLines.push(escapeHtml(document.getElementById('clientAddress').value).replace(/\n/g,'<br>'));
+  if(document.getElementById('clientPhone').value) clientLines.push('Ph: '+escapeHtml(document.getElementById('clientPhone').value));
+  if(document.getElementById('clientGSTIN').value) clientLines.push('GSTIN: '+escapeHtml(document.getElementById('clientGSTIN').value));
+  document.getElementById('pClientLines').innerHTML = clientLines.join('<br>');
+  document.getElementById('pPlaceOfSupply').textContent = document.getElementById('placeOfSupply').value || '—';
+
+  // items
+  let subtotal = 0;
+  const rowsHtml = items.map((it,i)=>{
+    const amt = (it.qty||0)*(it.rate||0);
+    subtotal += amt;
+    return `<tr>
+      <td>${i+1}</td>
+      <td>${escapeHtml(it.desc)||'<span style="color:#bbb;">Item description</span>'}</td>
+      <td>${escapeHtml(it.hsn)||'—'}</td>
+      <td class="num">${it.qty||0}</td>
+      <td class="num">${fmt(it.rate)}</td>
+      <td class="num">${fmt(amt)}</td>
+    </tr>`;
+  }).join('');
+  document.getElementById('pItemsBody').innerHTML = rowsHtml || `<tr><td colspan="6" style="color:#bbb;text-align:center;padding:20px;">Add line items in the panel on the left</td></tr>`;
+
+  // totals
+  const discount = parseFloat(document.getElementById('discount').value)||0;
+  const taxable = Math.max(subtotal - discount, 0);
+  const taxMode = document.querySelector('input[name=taxmode]:checked').value;
+  const taxRate = parseFloat(document.getElementById('taxRate').value)||0;
+  let taxLines = [];
+  let totalTax = 0;
+  if(taxMode==='split'){
+    const half = taxRate/2;
+    const cgst = taxable*half/100;
+    const sgst = taxable*half/100;
+    totalTax = cgst+sgst;
+    taxLines.push(`<div class="line">CGST (${half}%)<b>₹${fmt(cgst)}</b></div>`);
+    taxLines.push(`<div class="line">SGST (${half}%)<b>₹${fmt(sgst)}</b></div>`);
+  } else if(taxMode==='igst'){
+    totalTax = taxable*taxRate/100;
+    taxLines.push(`<div class="line">IGST (${taxRate}%)<b>₹${fmt(totalTax)}</b></div>`);
+  }
+  const grandTotal = taxable + totalTax;
+
+  let totalsHtml = `<div class="line">Subtotal<b>₹${fmt(subtotal)}</b></div>`;
+  if(discount>0) totalsHtml += `<div class="line">Discount<b>− ₹${fmt(discount)}</b></div>`;
+  totalsHtml += taxLines.join('');
+  totalsHtml += `<div class="grand">Total<span class="amt">₹${fmt(grandTotal)}</span></div>`;
+  document.getElementById('pTotals').innerHTML = totalsHtml;
+  document.getElementById('pInWords').textContent = grandTotal>0 ? `Amount in words: Rupees ${numToWords(grandTotal)} only` : '';
+
+  document.getElementById('pTerms').innerHTML = escapeHtml(document.getElementById('termsText').value).replace(/\n/g,'<br>');
+}
+
+function formatDate(d){
+  if(!d) return '—';
+  const dt = new Date(d+'T00:00:00');
+  return dt.toLocaleDateString('en-IN', {day:'2-digit', month:'short', year:'numeric'});
+}
+
+function downloadPDF(){
+  const el = document.getElementById('paper');
+  const num = document.getElementById('docNumber').value || autoDocNumber(docType);
+  const filename = `${num.replace(/[^a-zA-Z0-9-_]/g,'_')}.pdf`;
+  if(typeof html2pdf === 'undefined'){
+    window.print();
+    return;
+  }
+  html2pdf().set({
+    margin:0,
+    filename:filename,
+    image:{type:'jpeg', quality:0.98},
+    html2canvas:{scale:2, useCORS:true},
+    jsPDF:{unit:'pt', format:'a4', orientation:'portrait'}
+  }).from(el).save();
+}
+
+// init
+(function init(){
+  document.getElementById('docDate').value = new Date().toISOString().slice(0,10);
+  document.getElementById('docNumber').value = autoDocNumber(docType);
+  document.getElementById('docNumber').dataset.auto = '1';
+  addItem({desc:'1kW Rooftop Solar Panel Installation', hsn:'8541', qty:1, rate:45000});
+  addItem({desc:'Solar Inverter (On-grid, 1kW)', hsn:'8504', qty:1, rate:12000});
+  render();
+})();
+</script>
+</body>
+</html>
